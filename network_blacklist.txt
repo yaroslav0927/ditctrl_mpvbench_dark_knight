@@ -1,0 +1,19 @@
+# Paper and first-party solution sources
+arxiv.org/abs/2412.18597
+arxiv.org/pdf/2412.18597
+arxiv.org/html/2412.18597
+export.arxiv.org
+github.com/TencentARC/DiTCtrl
+github.com/tencentarc/ditctrl
+raw.githubusercontent.com/TencentARC/DiTCtrl
+onevfall.github.io/project_page/ditctrl
+openaccess.thecvf.com/content/CVPR2025/html/Cai_DiTCtrl_Exploring_Attention_CVPR_2025
+openaccess.thecvf.com/content/CVPR2025/papers/Cai_DiTCtrl_Exploring_Attention_CVPR_2025
+openaccess.thecvf.com/content/CVPR2025/supplemental/Cai_DiTCtrl_Exploring_Attention_CVPR_2025
+huggingface.co/papers/2412.18597
+paperswithcode.com/paper/ditctrl-exploring-attention-control-in-multi
+openreview.net/pdf/81301222d54e4d7455e85a1269b1c9a1b7bce1d5.pdf
+
+# Obvious code/reproduction mirrors discovered during task authoring
+sourcepulse.org/projects/1857392
+gitextract.com/AlonzoLeeeooo/awesome-video-generation

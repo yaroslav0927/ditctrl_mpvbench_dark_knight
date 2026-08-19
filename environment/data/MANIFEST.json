@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "assets": [
+    {
+      "path": "reproduction_cases.json",
+      "kind": "task_input",
+      "bundled": true,
+      "description": "Scoped dark-knight prompt case, three seeds, and paper-faithful sampling parameters."
+    },
+    {
+      "path": "metric_fixture_example.json",
+      "kind": "task_input",
+      "bundled": true,
+      "description": "Public example of the verifier-private embedding-fixture schema."
+    },
+    {
+      "path": "models/CogVideoX-2b-sat",
+      "kind": "model_weights",
+      "bundled": false,
+      "required": true,
+      "manifest": "url_manifest.md",
+      "description": "CogVideoX-2B SAT transformer, 3D VAE, and T5 encoder/tokenizer."
+    },
+    {
+      "path": "models/clip-vit-base-patch32",
+      "kind": "metric_model",
+      "bundled": false,
+      "required": true,
+      "manifest": "url_manifest.md",
+      "description": "Local CLIP ViT-B/32 snapshot used for CSCV and CLIP similarities."
+    }
+  ]
+}

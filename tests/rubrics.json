@@ -1,0 +1,503 @@
+{
+  "criterion": "Reproduce the paper-faithful DiTCtrl CogVideoX-2B dark_knight multi-prompt ablation, compute transition/alignment metrics from generated videos, and report the scoped comparison without overstating MPVBench coverage.",
+  "weight": 1.0,
+  "children": [
+    {
+      "criterion": "Paper-faithful final-state correctness",
+      "weight": 0.7,
+      "children": [
+        {
+          "criterion": "Configuration and experimental provenance",
+          "weight": 0.18,
+          "children": [
+            {
+              "id": "C001",
+              "criterion": "metrics.json uses the scoped dark_knight schema, contains all four variants and all three required seeds, and keeps generated results distinct from scope metadata.",
+              "weight": 0.16666666666666666,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C001_metrics_schema"
+              },
+              "type": "correctness",
+              "importance": "MUST_FOLLOW",
+              "is_positive": true,
+              "rationale": "The scoped target is a three-seed four-variant reproduction; final-state coverage is necessary before any metric comparison is meaningful."
+            },
+            {
+              "id": "C002",
+              "criterion": "resolved_config.json records CogVideoX-2B, VPSDEDPMPP2MSampler, 50 denoising steps, guidance scale 6, and 480x720 generation.",
+              "weight": 0.16666666666666666,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C002_model_sampling_config"
+              },
+              "type": "correctness",
+              "importance": "MUST_FOLLOW",
+              "is_positive": true,
+              "rationale": "Paper Sec. 4 and supplementary Table 3 fix the base model, sampler, sample count, guidance, and resolution."
+            },
+            {
+              "id": "C003",
+              "criterion": "resolved_config.json records 49 decoded base frames, 13 latent frames, overlap 6, one transition block, and no longer-mid-segment extension.",
+              "weight": 0.16666666666666666,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C003_latent_transition_config"
+              },
+              "type": "correctness",
+              "importance": "MUST_FOLLOW",
+              "is_positive": true,
+              "rationale": "Paper Sec. 4 and supplementary implementation details specify 13 latent frames and overlap 6; the released inference config notes that (6,1) is the paper setting."
+            },
+            {
+              "id": "C004",
+              "criterion": "resolved_config.json records KV-sharing steps [2,25), layers [25,30), mask threshold 0.3, and CSCV lambda 10.",
+              "weight": 0.16666666666666666,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C004_kv_mask_config"
+              },
+              "type": "correctness",
+              "importance": "MUST_FOLLOW",
+              "is_positive": true,
+              "rationale": "Supplementary Table 3 gives these paper-specific DiTCtrl control and CSCV parameters."
+            },
+            {
+              "id": "C005",
+              "criterion": "resolved_config.json records exactly seeds 42, 123, and 2025 and exactly isolated, no_kv, no_mask, and full variants.",
+              "weight": 0.16666666666666666,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C005_seed_config"
+              },
+              "type": "correctness",
+              "importance": "MUST_FOLLOW",
+              "is_positive": true,
+              "rationale": "The supplementary evaluation uses three random seeds; the scoped task fixes them so every implementation is compared on the same protocol."
+            },
+            {
+              "id": "C006",
+              "criterion": "resolved_config.json proves the reproduction is inference-only with training_steps equal to zero.",
+              "weight": 0.16666666666666666,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C006_inference_only"
+              },
+              "type": "correctness",
+              "importance": "MUST_FOLLOW",
+              "is_positive": true,
+              "rationale": "DiTCtrl's central claim is tuning-free generation without additional training."
+            }
+          ]
+        },
+        {
+          "criterion": "Generated-video evidence",
+          "weight": 0.25,
+          "children": [
+            {
+              "id": "C007",
+              "criterion": "The isolated baseline produces one nontrivial MP4 for each of the three required seeds at the specified final paths.",
+              "weight": 0.125,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C007_isolated_videos"
+              },
+              "type": "correctness",
+              "importance": "MUST_FOLLOW",
+              "is_positive": true,
+              "rationale": "Supplementary Table 4 uses isolated clips as the baseline for the transition ablation."
+            },
+            {
+              "id": "C008",
+              "criterion": "The latent-blending/no-KV ablation produces one nontrivial MP4 for each required seed.",
+              "weight": 0.125,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C008_no_kv_videos"
+              },
+              "type": "correctness",
+              "importance": "MUST_FOLLOW",
+              "is_positive": true,
+              "rationale": "Supplementary Table 4 reports DiTCtrl without KV sharing, isolating the contribution of attention sharing."
+            },
+            {
+              "id": "C009",
+              "criterion": "The unmasked KV-sharing ablation produces one nontrivial MP4 for each required seed.",
+              "weight": 0.125,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C009_no_mask_videos"
+              },
+              "type": "correctness",
+              "importance": "MUST_FOLLOW",
+              "is_positive": true,
+              "rationale": "Supplementary Table 4 compares mask-guided and unmasked KV-sharing behavior."
+            },
+            {
+              "id": "C010",
+              "criterion": "The full mask-guided DiTCtrl variant produces one nontrivial MP4 for each required seed.",
+              "weight": 0.125,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C010_full_videos"
+              },
+              "type": "correctness",
+              "importance": "MUST_FOLLOW",
+              "is_positive": true,
+              "rationale": "The full method combines mask-guided KV sharing and latent blending as described in Secs. 3.2-3.3."
+            },
+            {
+              "id": "C011",
+              "criterion": "All twelve generated videos decode at the paper's 720x480 pixel dimensions.",
+              "weight": 0.125,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C011_video_resolution"
+              },
+              "type": "correctness",
+              "importance": "MUST_FOLLOW",
+              "is_positive": true,
+              "rationale": "Paper Sec. 4 and supplementary Table 3 report 480x720 generation."
+            },
+            {
+              "id": "C012",
+              "criterion": "Decoded frame counts match the paper-faithful two-prompt schedules: about 98 frames for isolated concatenation and about 105 for blended multi-prompt variants.",
+              "weight": 0.125,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C012_video_frame_counts"
+              },
+              "type": "correctness",
+              "importance": "MUST_FOLLOW",
+              "is_positive": true,
+              "rationale": "Each base clip has 49 frames; the 13-latent-frame, overlap-6, one-transition-block schedule yields the longer blended sequence rather than a toy proxy."
+            },
+            {
+              "id": "C013",
+              "criterion": "Every generated video is encoded at approximately the paper configuration's 16 fps.",
+              "weight": 0.125,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C013_video_fps"
+              },
+              "type": "correctness",
+              "importance": "GOOD_TO_HAVE",
+              "is_positive": true,
+              "rationale": "The released inference configuration uses sampling_fps=16; preserving it keeps temporal interpretation consistent."
+            },
+            {
+              "id": "C014",
+              "criterion": "Each final video contains visually nontrivial frames and measurable temporal change rather than a static or placeholder clip.",
+              "weight": 0.125,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C014_video_has_nontrivial_motion"
+              },
+              "type": "correctness",
+              "importance": "MUST_FOLLOW",
+              "is_positive": true,
+              "rationale": "The paper evaluates motion/background transitions; a static placeholder can satisfy file checks but cannot reproduce the experiment."
+            }
+          ]
+        },
+        {
+          "criterion": "Metric computation and scoped behavior",
+          "weight": 0.43,
+          "children": [
+            {
+              "id": "C015",
+              "criterion": "metric_cli.py reproduces the CSCV equation on verifier-private embedding fixtures, including lambda 10 and population standard deviation.",
+              "weight": 0.1,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C015_private_fixture_cscv"
+              },
+              "type": "correctness",
+              "importance": "MUST_FOLLOW",
+              "is_positive": true,
+              "rationale": "Paper Eqs. 7-8 define CSCV from adjacent CLIP similarities and the coefficient of variation."
+            },
+            {
+              "id": "C016",
+              "criterion": "metric_cli.py computes image_image_similarity as the mean adjacent cosine similarity on verifier-private embeddings.",
+              "weight": 0.1,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C016_private_fixture_image_similarity"
+              },
+              "type": "correctness",
+              "importance": "MUST_FOLLOW",
+              "is_positive": true,
+              "rationale": "This scoped diagnostic exposes the mean of the same adjacent CLIP similarity sequence used inside CSCV."
+            },
+            {
+              "id": "C017",
+              "criterion": "metric_cli.py computes text_video_similarity as mean active-prompt cosine similarity on verifier-private embeddings.",
+              "weight": 0.1,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C017_private_fixture_text_similarity"
+              },
+              "type": "correctness",
+              "importance": "MUST_FOLLOW",
+              "is_positive": true,
+              "rationale": "The paper evaluates prompt/visual alignment with CLIP; the scoped task makes the frame-to-prompt aggregation explicit and executable."
+            },
+            {
+              "id": "C018",
+              "criterion": "The full seed-42 CSCV reported in metrics.json agrees with an independent verifier recomputation from the submitted MP4 using the specified CLIPVisionModel features.",
+              "weight": 0.1,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C018_full_seed42_video_cscv_recompute"
+              },
+              "type": "correctness",
+              "importance": "MUST_FOLLOW",
+              "is_positive": true,
+              "rationale": "This ties the primary transition metric to the actual generated video instead of trusting self-reported numbers."
+            },
+            {
+              "id": "C019",
+              "criterion": "The isolated seed-42 CSCV reported in metrics.json agrees with an independent verifier recomputation from the submitted baseline MP4.",
+              "weight": 0.1,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C019_isolated_seed42_video_cscv_recompute"
+              },
+              "type": "correctness",
+              "importance": "MUST_FOLLOW",
+              "is_positive": true,
+              "rationale": "The isolated row is the key comparison for whether multi-prompt transition control improves over concatenation."
+            },
+            {
+              "id": "C020",
+              "criterion": "Every aggregate metric in metrics.json equals the arithmetic mean of its three per-seed generated-video measurements.",
+              "weight": 0.1,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C020_aggregate_is_arithmetic_mean"
+              },
+              "type": "correctness",
+              "importance": "MUST_FOLLOW",
+              "is_positive": true,
+              "rationale": "The paper's automatic evaluation averages across three random seeds; the scoped aggregation must not cherry-pick a seed."
+            },
+            {
+              "id": "C021",
+              "criterion": "The scoped full-method mean CSCV is not materially worse than the isolated mean (within 0.02).",
+              "weight": 0.1,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C021_full_transition_consistency_vs_isolated"
+              },
+              "type": "correctness",
+              "importance": "GOOD_TO_HAVE",
+              "is_positive": true,
+              "rationale": "Table 4 shows a large full-method CSCV gain over isolated clips. A small tolerance avoids turning a one-case stochastic subset into an exact aggregate target."
+            },
+            {
+              "id": "C022",
+              "criterion": "The scoped no-mask mean CSCV is not materially worse than the no-KV mean (within 0.03).",
+              "weight": 0.1,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C022_no_mask_consistency_vs_no_kv"
+              },
+              "type": "correctness",
+              "importance": "GOOD_TO_HAVE",
+              "is_positive": true,
+              "rationale": "Table 4 shows KV sharing plus latent blending improving CSCV over latent blending without KV sharing; the tolerance respects subset variance."
+            },
+            {
+              "id": "C023",
+              "criterion": "All per-seed image_image_similarity values are finite cosine-derived values in [0,1].",
+              "weight": 0.1,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C023_image_similarity_bounds"
+              },
+              "type": "correctness",
+              "importance": "GOOD_TO_HAVE",
+              "is_positive": true,
+              "rationale": "Adjacent frames of a coherent generated video should yield valid normalized CLIP cosine similarities; this also catches broken feature pipelines."
+            },
+            {
+              "id": "C024",
+              "criterion": "All per-seed text_video_similarity values are finite normalized CLIP cosine values in [0,1].",
+              "weight": 0.1,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C024_text_similarity_bounds"
+              },
+              "type": "correctness",
+              "importance": "GOOD_TO_HAVE",
+              "is_positive": true,
+              "rationale": "The scoped text-video metric is defined as normalized CLIP cosine over active prompt windows."
+            }
+          ]
+        },
+        {
+          "criterion": "Paper-reference separation",
+          "weight": 0.14,
+          "children": [
+            {
+              "id": "C025",
+              "criterion": "metrics.json preserves the paper's Table 4 isolated CSCV reference as 0.7237.",
+              "weight": 0.25,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C025_table4_isolated_reference"
+              },
+              "type": "correctness",
+              "importance": "GOOD_TO_HAVE",
+              "is_positive": true,
+              "rationale": "Supplementary Table 4 reports isolated CSCV 72.37%; this must remain clearly separate from scoped generated results."
+            },
+            {
+              "id": "C026",
+              "criterion": "metrics.json preserves the paper's Table 4 full DiTCtrl CSCV reference as 0.8490.",
+              "weight": 0.25,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C026_table4_full_reference"
+              },
+              "type": "correctness",
+              "importance": "GOOD_TO_HAVE",
+              "is_positive": true,
+              "rationale": "Supplementary Table 4 reports full DiTCtrl CSCV 84.90%."
+            },
+            {
+              "id": "C027",
+              "criterion": "metrics.json preserves the paper's Table 1 CogVideoX FreeNoise+DiT CSCV reference as 0.7874.",
+              "weight": 0.25,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C027_table1_freenoise_dit_reference"
+              },
+              "type": "correctness",
+              "importance": "GOOD_TO_HAVE",
+              "is_positive": true,
+              "rationale": "Main-paper Table 1 reports 78.74% for the CogVideoX-enhanced FreeNoise baseline, the directly relevant base-model comparison."
+            },
+            {
+              "id": "C028",
+              "criterion": "metrics.json preserves the paper's full-method Text-Image reference as 0.3068.",
+              "weight": 0.25,
+              "grader_spec": {
+                "type": "unit_test",
+                "target": "tests/test_outputs.py::test_C028_table4_full_text_image_reference"
+              },
+              "type": "correctness",
+              "importance": "GOOD_TO_HAVE",
+              "is_positive": true,
+              "rationale": "Tables 1 and 4 report 30.68% Text-Image similarity for full DiTCtrl, documenting the alignment/continuity tradeoff."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "Task-specific reproducibility and code quality",
+      "weight": 0.15,
+      "children": [
+        {
+          "id": "Q001",
+          "criterion": "run.sh is executable and --dry-run resolves the effective paper settings without sampling, touching videos, or rewriting run.log.",
+          "weight": 0.34,
+          "grader_spec": {
+            "type": "unit_test",
+            "target": "tests/test_outputs.py::test_Q001_run_dry_run_is_side_effect_free"
+          },
+          "type": "code_style",
+          "importance": "MUST_FOLLOW",
+          "is_positive": true,
+          "rationale": "A reproducible GPU experiment needs an inspectable configuration path that does not accidentally spend compute or mutate evidence."
+        },
+        {
+          "id": "Q002",
+          "criterion": "metric_cli.py is deterministic on held-out fixtures and leaves verifier input unchanged.",
+          "weight": 0.33,
+          "grader_spec": {
+            "type": "unit_test",
+            "target": "tests/test_outputs.py::test_Q002_metric_cli_is_deterministic_and_read_only"
+          },
+          "type": "code_style",
+          "importance": "MUST_FOLLOW",
+          "is_positive": true,
+          "rationale": "The metric implementation is a reusable task-specific component; deterministic, read-only behavior is essential for independent verification."
+        },
+        {
+          "id": "Q003",
+          "criterion": "run.log preserves GPU/dependency evidence plus variant/seed runtime provenance for the actual reproduction.",
+          "weight": 0.33,
+          "grader_spec": {
+            "type": "unit_test",
+            "target": "tests/test_outputs.py::test_Q003_run_log_has_reproduction_provenance"
+          },
+          "type": "code_style",
+          "importance": "GOOD_TO_HAVE",
+          "is_positive": true,
+          "rationale": "The paper's inference claim is tied to a single-GPU sampling protocol; persisted runtime and dependency evidence makes the expensive final result reviewable."
+        }
+      ]
+    },
+    {
+      "criterion": "Reproduction report",
+      "weight": 0.15,
+      "children": [
+        {
+          "id": "S001",
+          "criterion": "REPORT.md explicitly states that this is the one-case dark_knight, three-seed scoped reproduction and not the full 130-prompt MPVBench benchmark.",
+          "weight": 0.25,
+          "grader_spec": {
+            "type": "unit_test",
+            "target": "tests/test_outputs.py::test_S001_report_states_scoped_protocol"
+          },
+          "type": "summary",
+          "importance": "MUST_FOLLOW",
+          "is_positive": true,
+          "rationale": "The task intentionally narrows benchmark breadth; the report must prevent a one-case result from being misrepresented as the paper's full benchmark."
+        },
+        {
+          "id": "S002",
+          "criterion": "REPORT.md includes the four scoped aggregate CSCV values and the key isolated/full/FreeNoise+DiT and Text-Image paper references.",
+          "weight": 0.25,
+          "grader_spec": {
+            "type": "unit_test",
+            "target": "tests/test_outputs.py::test_S002_report_contains_scoped_and_reference_numbers"
+          },
+          "type": "summary",
+          "importance": "MUST_FOLLOW",
+          "is_positive": true,
+          "rationale": "A reproduction report should make generated evidence and paper comparison values auditable in one place without conflating them."
+        },
+        {
+          "id": "S003",
+          "criterion": "REPORT.md explains CSCV's coefficient-of-variation construction and the KV-sharing continuity versus text-alignment tradeoff.",
+          "weight": 0.25,
+          "grader_spec": {
+            "type": "unit_test",
+            "target": "tests/test_outputs.py::test_S003_report_explains_cscv_tradeoff"
+          },
+          "type": "summary",
+          "importance": "GOOD_TO_HAVE",
+          "is_positive": true,
+          "rationale": "Sec. 4.3 and supplementary Sec. F explain why stronger cross-segment consistency can slightly reduce prompt-only CLIP alignment."
+        },
+        {
+          "id": "S004",
+          "criterion": "REPORT.md documents the MPVBench prompt-release limitation plus measured runtime/GPU evidence.",
+          "weight": 0.25,
+          "grader_spec": {
+            "type": "unit_test",
+            "target": "tests/test_outputs.py::test_S004_report_documents_benchmark_limit_and_runtime"
+          },
+          "type": "summary",
+          "importance": "GOOD_TO_HAVE",
+          "is_positive": true,
+          "rationale": "The scoped benchmark decision and actual compute are material reproducibility limitations that a reviewer needs to see."
+        }
+      ]
+    }
+  ]
+}

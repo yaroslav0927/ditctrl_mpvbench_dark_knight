@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "lambda": 10.0,
+  "cases": [
+    {
+      "id": "example",
+      "image_embeddings": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.98,
+          0.2
+        ],
+        [
+          0.8,
+          0.6
+        ],
+        [
+          0.6,
+          0.8
+        ]
+      ],
+      "text_embeddings": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "frame_prompt_indices": [
+        0,
+        0,
+        1,
+        1
+      ]
+    }
+  ]
+}

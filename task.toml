@@ -1,0 +1,50 @@
+[task]
+name = "paperbenchplus/ditctrl-mpvbench-dark-knight"
+description = "Reproduce a paper-faithful CogVideoX-2B DiTCtrl multi-prompt ablation on a released MPVBench-style case and verify CSCV plus CLIP similarities."
+keywords = ["DiTCtrl", "CVPR2025", "multi-prompt-video", "A100", "paper-only", "paperbench"]
+
+[metadata]
+task_id = "ditctrl-mpvbench-dark-knight"
+domain = "Vision & Multimodal"
+subdomain = "Inference-time techniques"
+difficulty = ""
+description = "Scoped reproduction of DiTCtrl on CogVideoX-2B. The original MPVBench protocol evaluates 130 long-form prompts over three random seeds, but the full MPVBench prompt set remains unreleased and the paper reports about 39 minutes for a two-prompt mask-guided run on one A100, making the full 130x3 protocol incompatible with the 12-hour task cap. This task therefore keeps the real CogVideoX-2B model, paper sampling settings, three seeds, and four ablation variants, but narrows the prompt set to the released dark-knight two-prompt motion/background transition case. The submission must generate isolated, latent-blend/no-KV, KV-sharing/no-mask, and full mask-guided DiTCtrl videos, compute CSCV and CLIP-based image-image/text-video similarities from those videos, and compare the scoped results with the paper-reported MPVBench reference rows without claiming that the one-case subset is the full benchmark."
+arxiv_id = "2412.18597"
+paper_title = "DiTCtrl: Exploring Attention Control in Multi-Modal Diffusion Transformer for Tuning-Free Multi-Prompt Longer Video Generation"
+authors = ["Minghong Cai", "Xiaodong Cun", "Xiaoyu Li", "Wenze Liu", "Zhaoyang Zhang", "Yong Zhang", "Ying Shan", "Xiangyu Yue"]
+venue = "CVPR 2025"
+license = "Apache-2.0"
+author_repo_url = "https://github.com/TencentARC/DiTCtrl"
+pinned_commit_sha = "5fe30bdee0ceb507779b1ccdfd2ed38902851655"
+
+[metadata.runtime_limits]
+memory_mb = 65536
+storage_mb = 122880
+gpus = 1
+preferred_gpu_type = "A100"
+wall_time_sec = 43200
+
+[metadata.tools]
+shell = true
+file_io = true
+web_search = true
+
+[metadata.network]
+enabled = true
+policy = "internet_allowed_with_blacklist"
+blacklist_file = "network_blacklist.txt"
+
+[environment]
+build_timeout_sec = 3600
+network_mode = "public"
+cpus = 16
+memory_mb = 65536
+storage_mb = 122880
+gpus = 1
+gpu_types = ["A100"]
+
+[agent]
+timeout_sec = 43200
+
+[verifier]
+timeout_sec = 7200
